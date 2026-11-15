@@ -1,8 +1,8 @@
 (() => {
-  const routes = ['home', 'program', 'teacher', 'history', 'account', 'account/signup', 'focus', 'exams','classes'];
+  const routes = ['home', 'program', 'teacher', 'history', 'account', 'account/signup', 'focus', 'exams','classes','workspace'];
   const titles = { home: 'Genel Bakış', program: 'Programım', teacher: 'Öğretmen', history: 'Çalışma Geçmişi', account: 'Hesabım', 'account/signup': 'Kayıt Ol',focus:'Odak Modu',exams:'Denemelerim' };
-  titles.classes='Sınıflar';
-  const privateRoutes = new Set(['program', 'teacher', 'history','focus','exams','classes']);
+  titles.classes='Sınıflar';titles.workspace='Öğretmen Çalışma Alanı';
+  const privateRoutes = new Set(['program', 'teacher', 'history','focus','exams','classes','workspace']);
   const $ = id => document.getElementById(id);
   const mobile = matchMedia('(max-width: 720px)');
   const overlays = new Map();

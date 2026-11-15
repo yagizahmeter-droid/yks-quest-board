@@ -4,7 +4,7 @@
  const {durations:d,easing:e}=motion,$=id=>document.getElementById(id),enabled=()=>motion.enabled();
  const ghosts=new Set(),tabStates=new Map(),modalJobs=new Map(),presses=new Map(),indicators=new Map();
  let routeJob=null,routeState={route:null,page:null,owner:null},hint=null,hintOwner=null,hintJob=null,hintVersion=0,sequence=0;
- const order=['home','program','exams','classes','teacher','history','focus','account','account/signup'];
+ const order=['home','program','exams','classes','teacher','workspace','history','focus','account','account/signup'];
  const safe=fn=>(...args)=>{try{return fn(...args);}catch{return undefined;}};
  const settle=(animation,fn)=>{if(animation)animation.finished.then(fn,fn);else fn();};
  const rect=el=>el?.getBoundingClientRect();
