@@ -1,7 +1,7 @@
-const CACHE_NAME = "ders-pwa-v1-4-0-release-r5";
+const CACHE_NAME = "ders-pwa-v1-5-0-preview-r1";
 const APP_SHELL = [
  './motion-ledger.js','./motion.js','./motion.css','./motion-widgets.css','./motion-ui.js','./motion-ui.css',
-  './class-model.js','./classes.js','./classes.css',
+  './class-model.js','./class-dom.js','./classes.js','./classes.css',
   './admin-preview-classes.js',
   './experience.js','./v121.css',
   './exams-core.js','./exams.js','./exams.css',

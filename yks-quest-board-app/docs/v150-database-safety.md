@@ -17,3 +17,11 @@ Current class statistics use the current membership period intersected with reco
 If a preservation check fails, the transaction rolls back automatically. For a functional rollback after successful staging application: first revert the application commit, stop any v1.5.0 test activity, and inspect the snapshot's `_functions`. In a reviewed transaction restore the saved v1.3.0 `action`, `detail` and `stats` definitions and grants, remove the two period tracking triggers, and keep new private period tables and the snapshot for audit. Never restore old snapshots over newer user records. Do not copy staging data to production. No production recovery action has been executed.
 
 Later milestones must add their own preflight, snapshot and verification evidence before staging application. Production requires separate approval after the complete preview is reviewed.
+
+## M2
+
+The `v150_m2_class_sections_guarded` transaction captures a separate `1.5.0-M2` closed snapshot, verifies M1 exists, and refuses repeat installation. Existing rows and public policies are checked before/after. Only new scoped read helpers and two ordered-page indexes are added; the authenticated dispatcher keeps its backwards-compatible path. No existing index is removed.
+
+The benchmark helper in `tests/v150-staging-benchmark.sql` is staging-only and is not a production migration or build asset. It accepts only predefined sizes and an existing synthetic teacher, denies all client execution, and rolls back generated accounts/programs/memberships before returning aggregate timings/plans. The preservation check and independent zero-fixture count passed.
+
+Code rollback can continue using the backwards-compatible detail API; no user rows need restoring. Any function rollback must preserve the M1 consent/membership safeguards and use the saved definitions under review. New read helpers/indexes can remain inert during a code rollback. Never overwrite newer application data with release snapshots.
