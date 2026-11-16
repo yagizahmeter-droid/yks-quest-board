@@ -26,7 +26,15 @@ Adımlar: M1 üyelik/bağlantı dönemleri ve sınıf doğruluğu; M2 sayfalı s
 
 ## Test kapıları
 
-Genel entegrasyon testi güncel Teacher Workspace ve yedi adımlı korumalı kurulumla çalışır. Eski test formu kaldırıldığı için test akışı yeni gerçek arayüze uyarlandı; ürün davranışı testleri geçirmek için değiştirilmedi. Hareketli XP için nihai değer beklenir, geçici animasyon kopyaları yerine gerçek `#board` kapsamı doğrulanır. Ay seçeneği görünür native etiketten bulunur; yalnızca test sırasında kullanılan onay dinleyicisi temizlenir.
+Genel entegrasyon testi güncel Teacher Workspace ve yedi adımlı korumalı kurulumla çalışır. Bireysel eski formun yerini çalışma alanı aldığı için test akışı yeni gerçek arayüze uyarlandı; özellik kapatılmadı veya iş kuralları testleri geçirmek için değiştirilmedi. Hareketli XP için nihai değer beklenir, geçici animasyon kopyaları yerine gerçek `#board` kapsamı doğrulanır. Ay seçeneği görünür native etiketten bulunur; yalnızca test sırasında kullanılan onay dinleyicisi temizlenir.
+
+Bireysel öğretmen akışı artık `input[name="name"]` kullanan gerçek çalışma alanıyla sınanır: öğrenci seçimi, bağımsız sunucu taslakları, önceki program, şablondan bağımsız kopya, gönderim incelemesi, kabul, günlük/haftalık tekrar, iki cihaz ve kayıp yanıt tekrarı. `#assignmentName` yalnızca hâlen kullanılan sınıfa toplu program formunda korunur; bu testler gerçek yerel PostgreSQL/RLS davet ve üyelik akışından oluşturulan sınıfı kullanır. Hiçbir assertion veya XP/gizlilik senaryosu başarısızlığı gizlemek için kaldırılmaz.
+
+İki gerçek erişilebilirlik sorunu dar kapsamda onarılır: tamamlanmış tekrarlı görevin altındaki bağımsız düzenle/detay kontrollerine `aria-disabled=false` verilir; tamamlamanın engeli korunur. Öğrenci formu açılırken native `::details-content` hâlâ `content-visibility:hidden` olabildiğinden odak, gerçek görünürlük durumuna göre bir sonraki çizim döngüsünde uygulanır. Sabit gecikme eklenmez, animasyon kapatılmaz; başka alana taşınmış odak veya kapanmış/gizlenmiş form geri çekilmez. Chrome ve WebKit üzerinde açık/kapalı hareket ve masaüstü/mobil odak-yazma regresyonu vardır.
+
+Önceki `Bad Request`, bu sohbetin çalışma turundaki üst seviye hata kaydıdır (`{"detail":"Bad Request"}`). Son komut kayıtları tamamlanmıştı; hata Supabase migration veya Vercel deployment yanıtına bağlanmıyordu. Bu noktada production değişikliği başlamamıştı. Devam ederken branch, şema ve migration durumları yeniden okunur; uygulanmış olabilecek bir işlem körlemesine tekrarlanmaz.
+
+Yeni çalışma alanındaki geçmiş program → şablon → bağımsız kopya regresyonu ayrıca gerçek bir alan eşleme hatasını yakaladı: kaynak öğrenci JSON'u `topicScope/topicCategory/topicName`, kopyalayıcı yalnızca `topic_scope/topic_category/topic_name` okuyordu. Böylece Genel, eski konu gibi görünüyordu. Kopyalayıcı artık iki biçimi de okur; kategori kapsamı ve null alt konu korunur. Mevcut öğrenci kayıtları ve XP değiştirilmez; yalnızca yeni kopyanın tanımı doğru oluşturulur.
 
 Yerel PostgreSQL/RLS ile v1.5.0 güvenlik, zamanlama, taslak ve tarayıcı testleri; staging'de gerçek öğretmen/öğrenci Auth ve tarayıcı kapalı native Cron gönderimi; son kart/karne arayüzleri ve admin rol önizlemeleri yayın öncesinde çalıştırılır. Bir hata varsa main güncellenmez.
 
