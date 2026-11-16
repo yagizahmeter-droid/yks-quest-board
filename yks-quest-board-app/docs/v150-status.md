@@ -57,3 +57,12 @@ The earlier remaining-work list is superseded by this entry. M3–M7 UI/backend 
 - `tests/v150-workspace-staging.cjs` is prepared for real Auth/RLS/UI and browser-closed native Cron verification. Its read-only application preflight confirms the remote `ders_workspace` endpoint is still absent; no new fixtures were written.
 - GitHub main rechecked: `2ea1d7a7013b32921f48852845b2bcfe06b70044`. No remote v150 branch, no complete v150 Vercel preview and no production changes.
 - Full twelve-part evidence/limits/release checklist: `docs/v150-review.md`. Remaining dependency is actual M3–M7 staging installation, then real integration/Cron/advisors and preview.
+
+## Real staging continuation — supersedes the earlier external blocker
+
+- `v150_m3_m7_guarded_staging_bundle` succeeded. All M1–M7 closed preservation flags are true. The previously offered manual SQL step is no longer required.
+- Native Cron 1.6.4 is installed. Only the named workspace job is registered every minute as postgres; the private worker is not client-executable.
+- **Eight genuine staging Auth/RLS/UI/Cron integration groups passed** on synthetic example.com accounts, zero production requests. The browser was closed before actual timed delivery to two recipients; one attempt and two unique successful receipts were independently verified.
+- Post-install advisors checked: intentional private deny-all tables and retained unused indexes are INFO; existing Auth leaked-password warning remains unchanged. No public RLS/security error was introduced.
+- Firefox still cannot launch in this Windows runtime, including with isolated writable profile state; it is not claimed as verified.
+- Remaining: publish/verify the complete staging-only Vercel preview and update final evidence. Production remains prohibited.

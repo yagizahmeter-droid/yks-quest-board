@@ -1,8 +1,8 @@
 # D.E.R.S. v1.5.0 review — 16 November 2026
 
-**State: implementation and local integration verified; external staging integration remains blocked. Not a completed production release.**
+**State: local integration and real Supabase staging/Auth/native Cron verified. Complete hosted preview verification is the remaining release gate; production is not authorized.**
 
-Work branch: `ders-v150-workspace`. Native base `293ae1c`, M1 `fe0e9a9`, M2 `510bcc5`, M3–M6 checkpoint `647cefd`. This report and M7 are recorded in the next local commit. GitHub `main` was checked again on 16 November: `2ea1d7a7013b32921f48852845b2bcfe06b70044` (v1.3.2). No main push, production migration or production deployment was performed.
+Work branch: `ders-v150-workspace`. Native base `293ae1c`, M1 `fe0e9a9`, M2 `510bcc5`, M3–M6 checkpoint `647cefd`. M7 and local integration were recorded in `2219751`; this continuation records genuine staging evidence separately. GitHub `main` was checked again on 16 November: `2ea1d7a7013b32921f48852845b2bcfe06b70044` (v1.3.2). No main push, production migration or production deployment was performed.
 
 ## 1. Root causes corrected
 
@@ -48,11 +48,11 @@ Work branch: `ders-v150-workspace`. Native base `293ae1c`, M1 `fe0e9a9`, M2 `510
 | --- | --- | --- |
 | M1 | `20261115165626_v150_class_correctness.sql` | Applied; closed snapshot validated |
 | M2 | `20261115171405_v150_class_sections.sql` | Applied; closed snapshot validated |
-| M3 | `20261115174523_v150_workspace.sql` | Not applied |
-| M4 | `20261115193156_v150_teacher_tools.sql` | Not applied |
-| M5 | `20261115211500_v150_teacher_analysis.sql` | Not applied |
-| M6 | `20261116001000_v150_scheduling.sql` | Not applied |
-| M7 | `20261116012500_v150_teacher_actions.sql` | Not applied |
+| M3 | `20261115174523_v150_workspace.sql` | Applied in atomic guarded staging bundle; snapshot validated |
+| M4 | `20261115193156_v150_teacher_tools.sql` | Applied in atomic guarded staging bundle; snapshot validated |
+| M5 | `20261115211500_v150_teacher_analysis.sql` | Applied in atomic guarded staging bundle; snapshot validated |
+| M6 | `20261116001000_v150_scheduling.sql` | Applied in atomic guarded staging bundle; snapshot validated |
+| M7 | `20261116012500_v150_teacher_actions.sql` | Applied in atomic guarded staging bundle; snapshot validated |
 
 Guarded installation fixes the existing table catalog before adding objects, stores application/auth rows and function definitions/owners/ACLs inside server-only `ders_release_private.app_snapshots`, and fingerprints existing rows/public policies before and after. Any mismatch rolls back. No raw user backup was exported. New tables use RLS, bounded helper APIs and required FK/page indexes; no old index was removed.
 
@@ -62,13 +62,13 @@ Guarded installation fixes the existing table catalog before adding objects, sto
 
 Tests reject students calling teacher-only APIs, unrelated teachers reading classes/student workspaces, cross-owner draft/template/schedule access, direct writes bypassing revision checks, calls to the private worker and unauthorized comparisons. Revoking a connection immediately denies reads without deleting drafts. Delivery rechecks class archive, current link/member status and the originally saved membership/connection periods. CSV/print revalidate access; logout during the response clears private windows and suppresses download. Client code contains no service-role credential.
 
-These are local PostgreSQL RLS results for M3–M7, not a claim that unapplied remote policies were tested. M1/M2 have separate genuine staging evidence.
+The detailed adversarial matrix runs locally against PostgreSQL RLS. M3–M7 also passed eight genuine staging Auth/RLS/integration groups, including actual UI and native Cron; M1/M2 retain ten separate genuine staging groups. Anonymous/authenticated worker execution is denied. All seven preservation flags are true.
 
 ## 6. Test results
 
 - **81 local PostgreSQL/security groups and 42 actual Chromium browser groups passed** in the final M1–M7 integration run. Browser Auth is a local transport fixture; every data operation reaches real PostgreSQL with authenticated RLS. No production requests.
 - **28 atomic bundle tests** passed earlier: data/policy preservation, backups, dependency checks, repeat-install refusal and inactive-scheduler behavior. Embedded PostgreSQL has no native Cron extension.
-- **10 real staging Auth/RLS/browser groups** passed for M1/M2. M3–M7 preflight currently returns missing `public.ders_workspace`; no fixtures are written by that preflight.
+- **10 real staging groups for M1/M2 plus eight real staging groups for M3–M7 passed.** The latter cover authenticated roles, approved connections, class invitation/approval, draft revision race and RLS, templates, idempotent send/acceptance/repeats, report/audit/action-center privacy, actual desktop/mobile UI and native Cron delivery with the browser closed. Only pre-existing synthetic example.com accounts were used.
 - **30 class-refresh regressions**, targeted keyed-DOM preservation, **10 date/report UI checks**, **11 surface hook checks**, and **10 Focus groups / 40 appearance combinations** passed.
 - Instant-feedback regression with a deliberately delayed 2-second response passed: tick/pop/XP begin in the original input event; first measured frames were about 16–33ms in this run. This is not a universal frame-rate guarantee or a zero-paint-time claim. Rollback, undo and deduplicated retries passed.
 - **13 Motion System 2 groups** passed after the account-snapshot fix, including same-account transitions, interruptions, modal focus/exit, themes, touch and reduced motion.
@@ -89,7 +89,7 @@ Four styles (Klasik/Saydam/Natural/Cloud), light/dark, 1440/360/390/430px are co
 
 ## 9. Completed vs pending
 
-M1/M2 are implemented and verified in staging. M3–M7 are implemented and locally integrated, including the action center and admin adapters. **Remote installation, real Supabase Auth integration for new APIs, native timed delivery with browser closed, post-install advisors and a complete Vercel preview remain pending.** The update is not represented as finished.
+M1/M2 are implemented and verified in staging. M3–M7 are implemented and locally integrated, including the action center and admin adapters. **Remote installation, real Supabase Auth integration for new APIs, native timed delivery with browser closed and post-install advisors are now verified.** Complete hosted Vercel preview checks still remain. No production action has occurred.
 
 ## 10. Known limits
 
@@ -97,17 +97,23 @@ M1/M2 are implemented and verified in staging. M3–M7 are implemented and local
 - Overwritten legacy membership intervals or ambiguous legacy program dates cannot be reconstructed. Original text/records remain; no year is guessed from a renamed title.
 - Comparison is within an authorized class and limited to 2–12 selected students.
 - Contribution flags are review hints, never proof of misconduct or automatic penalties.
-- Native scheduler resolution is about one minute; retries preserve sent receipts and do not undo delivered assignments. Native execution remains unverified until staging is installed.
+- Native scheduler resolution is about one minute; retries preserve sent receipts and do not undo delivered assignments. In staging Cron 1.6.4, one job delivered to two recipients with one successful receipt each and one attempt. Native job execution logs independently show succeeded runs.
 - Template searches and table pages are bounded; local layouts do not synchronize student content to browser storage.
 
 ## 11. Staging preview
 
-No complete v1.5.0 Vercel preview has been created yet. Old v1.4.0 deployment URLs are not substitutes. The Supabase write-confirmation bridge expired four times despite approval; read-only verification still finds only M1/M2 snapshots. The user has been given the reviewed staging bundle for the dashboard as an alternative. No repeat permission request or production workaround is required.
+The previously blocked installation succeeded through `v150_m3_m7_guarded_staging_bundle`. Manual SQL installation is no longer needed and would be rejected by its repeat guard. The existing Vercel project/repository/team were verified. A new, non-main, staging-only preview is being prepared; old v1.4.0 URLs are not substitutes.
 
-## 12. Remaining verification and release steps
+## 12. Hosted preview and production release gates
 
 1. Confirm the prepared bundle actually committed in `hswipswqulolcwqvcjvi`; check all five new preservation flags, APIs, RLS/ACLs and only the named native Cron job.
 2. Run `tests/v150-workspace-staging.cjs` with synthetic example.com accounts. Set `V150_NATIVE_CRON=1` to schedule actual future delivery, close the browser, wait for native execution, and verify receipts/Cron execution logs. Failed runs preserve audit rows and cancel only their own pending schedules.
 3. Run staging advisors and inspect native job ownership/health and send results; fix actual findings without weakening access controls.
 4. Commit/push the verified candidate to a non-main branch in the existing repository/project, configure its public staging endpoint, verify READY/SHA/environment and issue a protected preview share link.
 5. Submit the complete preview and evidence for review. Production needs separate explicit approval, fresh closed backup/preservation checks, reviewed migrations and a rollback deployment. No production action is included in this development task.
+
+## Real staging continuation evidence
+
+On 16 November, the guarded M3–M7 bundle committed in `hswipswqulolcwqvcjvi`, all seven snapshots validated, and native Cron 1.6.4 registered only `ders-v150-program-dispatch` (`* * * * *`, postgres). Anonymous/authenticated direct worker execution is denied. The actual browser closed before the future schedule was delivered; both recipients have one sent receipt and the job has one attempt. Independent Cron execution rows at 10:26/10:27/10:28/10:29 UTC report success. Synthetic drafts/templates were deleted with revision checks, the synthetic class was archived, and sent receipts remain for audit. No production request or real-user write occurred.
+
+Post-install advisors found no new public-RLS/privileged-API error: INFO policyless-RLS entries are intentionally closed private tables (including reminders); unused-index INFO entries are retained. The existing leaked-password-protection WARN is unchanged; no paid Auth feature or unrelated policy was enabled. References: [private closed-table advisory](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy), [index advisory](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index), [existing Auth warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
