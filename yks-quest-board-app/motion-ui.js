@@ -23,7 +23,7 @@
  function removeGhost(ghost){if(ghost){ghosts.delete(ghost);ghost.remove();}}
  function clearGhosts(){for(const ghost of ghosts)ghost.remove();ghosts.clear();}
  function routeBefore(nextPage,route){
-  if(routeState.owner!==owner()){clearGhosts();routeJob=null;routeState={route:null,page:null,owner:owner()};}
+  if(routeState.owner!==owner()){clearGhosts();hideHint(true);routeJob=null;routeState={route:null,page:null,owner:owner()};return;}
   if(routeState.page===nextPage&&routeState.route===route)return;
   clearGhosts();hideHint(true);
   const previous=document.querySelector('.page-view:not([hidden])');

@@ -294,6 +294,7 @@
   panel.addEventListener('click', onAction); dialog.addEventListener('click', onAction);
   window.DersTeacher = { refresh, render, editQuest, requestChange: (q,w) => editQuest(q,w,true),
     get info(){return overview;},
+    async openRequests(){await refresh();window.DersUI.navigate('teacher');if(window.DersUI.route!=='teacher')return;panel.querySelector('[data-action="change-approve"]')?.closest('.teacher-item')?.scrollIntoView({block:'center'});},
     async openClassProgram(target){await refresh();if(overview?.profile.role!=='teacher')throw Error('Öğretmen hesabı gerekli.');if(!showDialog(target.name+' · Sınıfa Program Gönder','<div id="studentWorkspace"></div>'))return;shownStudent='class:'+target.id;classComposer=target;programForm();},
     async openReport(id,week,quest){await refresh();openStudent(id);if(shownStudent!==id)throw Error('Öğrenciye erişim yok.');await studentTab('student-report',week,quest);},
     async openAssignment(id){await refresh();const a=overview?.assignments.find(a=>a.id===id);if(!a)throw Error('Program bulunamadı veya erişim sona erdi.');review(a);}

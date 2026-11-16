@@ -44,7 +44,7 @@ create function ders_workspace_private.schedule_action(action text,p jsonb) retu
 declare uid uuid:=auth.uid();did uuid:=(p->>'id')::uuid;item public.teacher_scheduled_programs%rowtype;doc jsonb;due timestamptz;periods jsonb;cid uuid;off int:=greatest(0,coalesce((p->>'offset')::int,0));begin
  if uid is null or not exists(select 1 from public.user_profiles where id=uid and role='teacher') then raise exception 'Öğretmen hesabı gerekli.' using errcode='42501';end if;
  if action='schedule_health' then return jsonb_build_object('active',ders_workspace_private.scheduler_active(),'server_time',clock_timestamp(),'time_zone','Europe/Istanbul','resolution_seconds',60,'max_attempts',3);end if;
- if action='schedule_list' then return jsonb_build_object('items',(select coalesce(jsonb_agg(x order by x.due_at desc,x.id),'[]') from (select id,due_at,status,revision,attempts,result,time_zone,created_at,updated_at,body->>'week_name' week_name,body->>'starts_on' starts_on,body->>'ends_on' ends_on,body->'student_ids' student_ids,jsonb_array_length(body->'quests') task_count from public.teacher_scheduled_programs where teacher_id=uid order by due_at desc,id limit 20 offset least(off,100000)) x));end if;
+ if action='schedule_list' then return jsonb_build_object('items',(select coalesce(jsonb_agg(x order by x.due_at desc,x.id),'[]') from (select id,due_at,status,revision,attempts,result,time_zone,created_at,updated_at,body->>'week_name' week_name,body->>'starts_on' starts_on,body->>'ends_on' ends_on,body->'student_ids' student_ids,jsonb_array_length(body->'quests') task_count from public.teacher_scheduled_programs where teacher_id=uid and (nullif(p->>'class_id','') is null or body->>'class_id'=p->>'class_id') order by due_at desc,id limit 20 offset least(off,100000)) x));end if;
  if did is null then raise exception 'Planlama kimliği gerekli.' using errcode='22023';end if;
  perform pg_advisory_xact_lock(hashtextextended(did::text,1506));select * into item from public.teacher_scheduled_programs where id=did for update;
  if item.id is not null and item.teacher_id<>uid then raise exception 'Bu planlamaya erişim yok.' using errcode='42501';end if;
@@ -142,6 +142,9 @@ revoke all on function ders_workspace_private.scheduler_active(),ders_workspace_
 revoke all on function ders_workspace_private.action(text,jsonb) from public,anon;
 grant execute on function ders_workspace_private.action(text,jsonb) to authenticated;
 do $cron$ begin
- if to_regprocedure('cron.schedule(text,text,text)') is not null then perform cron.schedule('ders-v150-program-dispatch','* * * * *','select ders_workspace_private.run_due(2)');else raise notice 'Cron is not enabled. Scheduling stays unavailable until the server-only activation step.';end if;
+ if to_regprocedure('cron.schedule(text,text,text)') is not null then
+  if exists(select 1 from cron.job where jobname='ders-v150-program-dispatch' and username=current_user and command<>'select ders_workspace_private.run_due(2)') then raise exception 'Cron job name is already used by a different command; stop and inspect.';end if;
+  perform cron.schedule('ders-v150-program-dispatch','* * * * *','select ders_workspace_private.run_due(2)');
+ else raise notice 'Cron is not enabled. Scheduling stays unavailable until the server-only activation step.';end if;
 end $cron$;
 notify pgrst,'reload schema';

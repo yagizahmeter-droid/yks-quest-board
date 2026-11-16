@@ -26,7 +26,7 @@ The benchmark helper in `tests/v150-staging-benchmark.sql` is staging-only and i
 
 Code rollback can continue using the backwards-compatible detail API; no user rows need restoring. Any function rollback must preserve the M1 consent/membership safeguards and use the saved definitions under review. New read helpers/indexes can remain inert during a code rollback. Never overwrite newer application data with release snapshots.
 
-## M3–M6 (local verification; not yet applied remotely)
+## M3–M7 (local verification; not yet applied remotely)
 
 `scripts/v150-workspace-migration.cjs` produces one transaction per milestone with schema preflight, a server-only closed snapshot, original table/policy fingerprints and abort-on-difference verification. The original table catalog is fixed before adding tables. Backups also retain application function definitions, owners and ACLs for a reviewed function rollback. No raw user export is written to disk.
 
@@ -34,6 +34,7 @@ Code rollback can continue using the backwards-compatible detail API; no user ro
 - M4 adds teacher-owned templates, dispatches and per-recipient receipts; original assignment/completion/XP functions remain canonical. Reminders respect preference and a server cooldown.
 - M5 adds teacher-only read helpers and a shared date validator. Existing user rows and RLS policies are unchanged. Historical membership/connection scope and missing/partial exam distinctions are preserved.
 - M6 adds teacher-owned schedules and a private worker. Cron owns one named job; no client may execute the worker or mutate schedule rows directly. Delivery rechecks both current authorization and the saved membership/connection period. Retries reuse original receipts. Cancellation/edit and delivery serialize on the schedule row. Existing tasks/XP are never reset.
+- M7 adds a teacher-only actionable summary and three missing FK indexes for new workspace/interval relations; existing user rows, old indexes and old public RLS policies are preserved.
 
 Before a functional rollback, stop **only** `ders-v150-program-dispatch` in Cron and leave its jobs/receipts for audit. Revert the application commit, then review saved function definitions/ACLs and restore compatible dispatchers. Do not drop tables, delete user records or restore older row snapshots over newer data. An already-sent assignment is not undone by cancelling pending recipients. No production rollback or activation has been executed.
 

@@ -17,7 +17,7 @@ const assets=['index.html','config.js','sync.js','program-composer.js','teacher.
 assets.push('password-policy.js','week-dates.js');
 assets.push('admin.js','admin.css','admin-preview.js','history-groups.js','focus-core.js','study.js','learning-ui.js','v113.css','v114.css');
 assets.push('exams-core.js','exams.js','exams.css','experience.js','v121.css');
-assets.push('class-model.js','class-dom.js','classes.js','teacher-workspace.js','program-tools.js','teacher-insights.js','program-schedules.js','classes.css','teacher-workspace.css');
-assets.push('admin-preview-classes.js','motion-ledger.js','motion.js','motion.css','motion-widgets.css','motion-ui.js','motion-ui.css');
+assets.push('class-model.js','class-dom.js','classes.js','teacher-workspace.js','program-tools.js','teacher-insights.js','program-schedules.js','teacher-actions.js','classes.css','teacher-workspace.css');
+assets.push('admin-preview-workspace.js','admin-preview-classes.js','motion-ledger.js','motion.js','motion.css','motion-widgets.css','motion-ui.js','motion-ui.css');
 for(const asset of assets) fs.cpSync(path.join(root,asset),path.join(out,asset),{recursive:true});
 console.log('Static D.E.R.S. assets prepared in dist; no account exports or tests included.');
